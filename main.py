@@ -13,10 +13,12 @@ def parse_pages(pages_str: str, total_pages: int):
             continue
         if "-" in part:
             a, b = part.split("-", 1)
-            start = max(1, int(a))
-            end = min(total_pages, int(b))
+            start, end = int(a), int(b)
             if start > end:
                 start, end = end, start
+            # Clamp after ordering, so a range past the last page cannot select pages that don't exist
+            start = max(1, start)
+            end = min(total_pages, end)
             selected.update(range(start - 1, end))
         else:
             p = int(part)
@@ -74,7 +76,14 @@ def convert_pdf_to_images(
                     pass
 
             out_file = out_dir / f"{stem}_p{(i+1):04d}.{ext}"
-            pix.save(out_file.as_posix())
+            if ext == "tiff":
+                # Pixmap.save() cannot write TIFF; PyMuPDF hands TIFF output to Pillow.
+                try:
+                    pix.pil_save(out_file.as_posix(), format="TIFF")
+                except ImportError as exc:
+                    raise RuntimeError("TIFF output needs Pillow: pip install pillow") from exc
+            else:
+                pix.save(out_file.as_posix())
             count += 1
 
         print(f"Saved {count} page(s) to: {out_dir}")

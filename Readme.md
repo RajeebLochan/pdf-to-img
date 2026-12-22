@@ -116,4 +116,5 @@ convert_pdf_to_images(
 - Transparent background works only with PNG.
 - Very high DPI can produce large images and use more memory.
 - TIFF output is single-page per image (no multi-page TIFF).
+- TIFF output also needs Pillow: `py -m pip install pillow`.
 - If you see “No module named fitz”, run: `py -m pip install pymupdf`.
